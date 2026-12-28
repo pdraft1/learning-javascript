@@ -1,12 +1,16 @@
-# learning-javascript
+# 🚀 Learning JavaScript
 
-A beginner-friendly, commit-by-commit log of learning JavaScript alongside HTML. Every lesson lives in a self-contained `.html` file using `kebab-case` names and numbered prefixes so you can open it in a browser, inspect the DevTools Console, and track progress over time.
+A structured, hands-on repository documenting my journey learning modern JavaScript from the ground up—one lesson and practice exercise at a time.
 
-## How to Run the Lessons
+## 📊 Learning Progress
 
-1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/pdraft1/learning-javascript.git](https://github.com/pdraft1/learning-javascript.git)
-   cd learning-javascript
+<!-- PLAN:START -->
+Progress will be updated automatically by GitHub Actions once lessons are added.
+<!-- PLAN:END -->
 
-   
+## 📂 Repository Structure
+
+<!-- TREE:START -->
+```text
+learning-javascript/
+└── README.md
