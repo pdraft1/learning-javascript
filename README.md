@@ -7,13 +7,14 @@ A structured, hands-on repository documenting my journey learning modern JavaScr
 ## 🗺️ Learning Plan & Progress
 
 <!-- PLAN:START -->
-**Roadmap Progress:** [█░░░░░░░░░░░░░] 7% (1/14 planned lessons) · **Uploaded Lesson Files:** 1
+**Roadmap Progress:** [██░░░░░░░░░░░░] 14% (2/14 planned lessons) · **Uploaded Lesson Files:** 2
 
 ### 📁 `01-foundations/` — Foundations
 
 | Lesson | File | Goal |
 | :--- | :--- | :--- |
 | **Script Tags and Console** | [`01-script-tags-and-console.html`](./01-foundations/01-script-tags-and-console.html) | Attach JavaScript cleanly with script tags, inspect console output, and verify zero runtime errors. |
+| **Variables and Types** | [`02-variables-and-types.html`](./01-foundations/02-variables-and-types.html) | Declare const and let variables, inspect primitive and reference values with typeof, and verify zero runtime errors. |
 <!-- PLAN:END -->
 
 ---
@@ -31,7 +32,8 @@ learning-javascript/
 │   └── workflows/
 │       └── update-readme.yml
 ├── 01-foundations/
-│   └── 01-script-tags-and-console.html
+│   ├── 01-script-tags-and-console.html
+│   └── 02-variables-and-types.html
 ├── CONTRIBUTING.md
 └── README.md
 ```
