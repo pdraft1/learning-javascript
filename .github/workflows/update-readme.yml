@@ -10,6 +10,10 @@ on:
       - 'CONTRIBUTING.md'
   workflow_dispatch:
 
+concurrency:
+  group: update-readme-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -30,14 +34,23 @@ jobs:
 
       - name: Commit updated README
         run: |
-          if git diff --quiet README.md; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin main
+          git rebase --autostash origin/main
+          node .github/scripts/update-readme.js
+
+          git add README.md
+          if git diff --staged --quiet; then
             echo "No changes to README.md"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
+
           git commit -m "docs: auto-update README tree and progress [skip ci]"
           git push
+
+
+
 
           
