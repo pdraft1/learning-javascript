@@ -1,0 +1,60 @@
+<!--
+Lesson: Variables and Types
+Goal: Declare const and let variables, inspect primitive and reference values with typeof, and verify zero runtime errors.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 2: Variables and Types</title>
+</head>
+<body>
+  <main>
+    <h1>Lesson 2: Variables and Types</h1>
+    <p>Open DevTools Console (<code>F12</code> or <code>Ctrl/Cmd + Shift + I</code>) to inspect <code>const</code>, <code>let</code>, and <code>typeof</code>.</p>
+    <button id="run-reassign" type="button">Test Reassigning <code>let</code></button>
+    <pre id="output" aria-live="polite"></pre>
+  </main>
+
+  <script>
+    const outputEl = document.getElementById('output');
+    const buttonEl = document.getElementById('run-reassign');
+
+    // const holds a binding that cannot be reassigned
+    const courseName = 'Learning JavaScript';
+    const lessonNumber = 2;
+    const isBeginnerFriendly = true;
+    const emptyValue = null;
+    let notAssignedYet;
+    const sampleArray = ['const', 'let', 'typeof'];
+    const sampleObject = { milestone: '01-foundations', lesson: lessonNumber };
+
+    // let holds a value that can be updated later
+    let currentStep = 1;
+
+    function recordType(label, value) {
+      const detectedType = typeof value;
+      console.log(`${label}:`, value, `| typeof: ${detectedType}`);
+      outputEl.textContent += `${label} -> ${JSON.stringify(value)} (typeof: ${detectedType})\n`;
+    }
+
+    recordType('courseName', courseName);
+    recordType('lessonNumber', lessonNumber);
+    recordType('isBeginnerFriendly', isBeginnerFriendly);
+    recordType('emptyValue', emptyValue);
+    recordType('notAssignedYet', notAssignedYet);
+    recordType('sampleArray', sampleArray);
+    recordType('sampleObject', sampleObject);
+    recordType('currentStep (initial)', currentStep);
+
+    console.info('Notice: typeof null is "object" — a famous historical JavaScript quirk.');
+
+    buttonEl.addEventListener('click', () => {
+      currentStep += 1;
+      console.warn('Updated let variable currentStep to', currentStep);
+      recordType('currentStep (updated)', currentStep);
+    });
+  </script>
+</body>
+</html>
