@@ -7,7 +7,9 @@ A structured, hands-on repository documenting my journey learning modern JavaScr
 ## 🗺️ Learning Plan & Progress
 
 <!-- PLAN:START -->
-*Learning plan and lesson goals will be updated automatically by GitHub Actions once lessons are added.*
+**Roadmap Progress:** [░░░░░░░░░░░░░░] 0% (0/14 planned lessons) · **Uploaded Lesson Files:** 0
+
+*No lessons added yet. Add your first `.html` file inside a milestone folder (for example, `01-foundations/01-script-tags-and-console.html`) to populate the learning plan automatically.*
 <!-- PLAN:END -->
 
 ---
