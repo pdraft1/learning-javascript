@@ -7,9 +7,13 @@ A structured, hands-on repository documenting my journey learning modern JavaScr
 ## 🗺️ Learning Plan & Progress
 
 <!-- PLAN:START -->
-**Roadmap Progress:** [░░░░░░░░░░░░░░] 0% (0/14 planned lessons) · **Uploaded Lesson Files:** 0
+**Roadmap Progress:** [█░░░░░░░░░░░░░] 7% (1/14 planned lessons) · **Uploaded Lesson Files:** 1
 
-*No lessons added yet. Add your first `.html` file inside a milestone folder (for example, `01-foundations/01-script-tags-and-console.html`) to populate the learning plan automatically.*
+### 📁 `01-foundations/` — Foundations
+
+| Lesson | File | Goal |
+| :--- | :--- | :--- |
+| **Script Tags and Console** | [`01-script-tags-and-console.html`](./01-foundations/01-script-tags-and-console.html) | Attach JavaScript cleanly with script tags, inspect console output, and verify zero runtime errors. |
 <!-- PLAN:END -->
 
 ---
@@ -26,6 +30,8 @@ learning-javascript/
 │   │   └── update-readme.js
 │   └── workflows/
 │       └── update-readme.yml
+├── 01-foundations/
+│   └── 01-script-tags-and-console.html
 ├── CONTRIBUTING.md
 └── README.md
 ```
