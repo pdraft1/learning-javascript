@@ -1,176 +1,181 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = process.cwd();
-const README_PATH = path.join(ROOT, 'README.md');
+const ROOT_DIR = path.resolve(__dirname, '../..');
+const README_PATH = path.join(ROOT_DIR, 'README.md');
 
-const PLAN = [
-  {
-    folder: '01-foundations',
-    title: '01. Foundations',
-    target: 'How JS executes alongside HTML, variables, types, and basic operators.',
-    lessons: [
-      { file: '01-script-tags-and-console.html', desc: 'Script placement, `console.log`, and comments' },
-      { file: '02-variables-and-types.html', desc: '`const`, `let`, primitives, and `typeof`' },
-      { file: '03-operators-and-strings.html', desc: 'Math, comparisons, template literals, and coercion' },
-    ],
-  },
-  {
-    folder: '02-control-and-data',
-    title: '02. Control & Data',
-    target: 'Branching, iteration, and modeling data with arrays and objects.',
-    lessons: [
-      { file: '01-conditionals.html', desc: '`if`/`else`, `switch`, and truthiness' },
-      { file: '02-loops.html', desc: '`for`, `while`, `for...of`, and break/continue' },
-      { file: '03-arrays-basics.html', desc: 'Indexing, `push`/`pop`, and iteration' },
-      { file: '04-objects-basics.html', desc: 'Properties, methods, and reference behavior' },
-    ],
-  },
-  {
-    folder: '03-functions-and-dom',
-    title: '03. Functions & DOM',
-    target: 'Wiring user actions and forms to dynamic page updates.',
-    lessons: [
-      { file: '01-functions-and-scope.html', desc: 'Declarations, arrow functions, and block scope' },
-      { file: '02-dom-selectors-and-text.html', desc: '`querySelector`, `textContent`, and class toggles' },
-      { file: '03-events-and-forms.html', desc: '`addEventListener`, input handling, and `preventDefault`' },
-    ],
-  },
-  {
-    folder: '04-modern-js-and-async',
-    title: '04. Modern JS & Async',
-    target: 'Clean data transforms, Promises, and network requests.',
-    lessons: [
-      { file: '01-array-methods-and-destructuring.html', desc: '`map`, `filter`, `reduce`, spread, and destructuring' },
-      { file: '02-fetch-and-promises.html', desc: 'JSON responses and Promise chains' },
-      { file: '03-async-await-and-errors.html', desc: '`async`/`await` and `try`/`catch`' },
-    ],
-  },
-  {
-    folder: '05-capstone',
-    title: '05. Capstone',
-    target: 'Shipping a persistent, interactive mini-app.',
-    lessons: [
-      { file: '01-todo-and-storage.html', desc: 'State-driven UI, `localStorage`, and basic validation' },
-    ],
-  },
+const IGNORE_NAMES = new Set(['.git', 'node_modules', '.DS_Store']);
+
+const PLANNED_LESSONS = [
+  '01-foundations/01-script-tags-and-console.html',
+  '01-foundations/02-variables-and-types.html',
+  '01-foundations/03-operators-and-strings.html',
+  '02-control-and-data/01-conditionals.html',
+  '02-control-and-data/02-loops.html',
+  '02-control-and-data/03-arrays-basics.html',
+  '02-control-and-data/04-objects-basics.html',
+  '03-functions-and-dom/01-functions-and-scope.html',
+  '03-functions-and-dom/02-dom-selectors-and-text.html',
+  '03-functions-and-dom/03-events-and-forms.html',
+  '04-modern-js-and-async/01-array-methods-and-destructuring.html',
+  '04-modern-js-and-async/02-fetch-and-promises.html',
+  '04-modern-js-and-async/03-async-await-and-errors.html',
+  '05-capstone/01-todo-and-storage.html',
 ];
 
-function extractGoal(filePath) {
-  try {
-    const content = fs.readFileSync(filePath, 'utf8');
-    const match = content.match(/Goal:\s*(.+)/i);
-    return match ? match[1].replace(/-->.*$/, '').trim() : null;
-  } catch {
-    return null;
-  }
-}
-
-function listFilesRecursive(dirPath, ignoreNames = new Set(['.git', 'node_modules'])) {
-  const results = [];
+function buildTree(dir, prefix = '') {
   const entries = fs
-    .readdirSync(dirPath, { withFileTypes: true })
-    .filter((entry) => !ignoreNames.has(entry.name))
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => !IGNORE_NAMES.has(entry.name))
     .sort((a, b) => {
       if (a.isDirectory() && !b.isDirectory()) return -1;
       if (!a.isDirectory() && b.isDirectory()) return 1;
       return a.name.localeCompare(b.name);
     });
 
-  for (const entry of entries) {
-    const fullPath = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      results.push({
-        name: entry.name,
-        isDir: true,
-        children: listFilesRecursive(fullPath, ignoreNames),
-      });
-    } else {
-      results.push({ name: entry.name, isDir: false, children: [] });
-    }
-  }
-  return results;
-}
-
-function renderTreeLines(nodes, prefix = '') {
   const lines = [];
-  nodes.forEach((node, idx) => {
-    const isLast = idx === nodes.length - 1;
+  entries.forEach((entry, index) => {
+    const isLast = index === entries.length - 1;
     const connector = isLast ? '└── ' : '├── ';
-    const label = node.isDir ? `${node.name}/` : node.name;
-    lines.push(`${prefix}${connector}${label}`);
-    if (node.isDir && node.children.length > 0) {
-      const nextPrefix = prefix + (isLast ? '    ' : '│   ');
-      lines.push(...renderTreeLines(node.children, nextPrefix));
+    const childPrefix = isLast ? '    ' : '│   ';
+    const displayName = entry.isDirectory() ? `${entry.name}/` : entry.name;
+
+    lines.push(`${prefix}${connector}${displayName}`);
+
+    if (entry.isDirectory()) {
+      lines.push(...buildTree(path.join(dir, entry.name), prefix + childPrefix));
     }
   });
+
   return lines;
 }
 
-function buildTree() {
-  const tree = listFilesRecursive(ROOT);
-  const lines = ['learning-javascript/', ...renderTreeLines(tree)];
-  return '```text\n' + lines.join('\n') + '\n```';
+function escapeTableCell(value) {
+  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
 }
 
-function buildPlanSection() {
-  let totalPlanned = 0;
-  let totalCompleted = 0;
+function extractLessonMetadata(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const commentMatch = content.match(/<!--[\s\S]*?-->/);
+  let lessonTitle = null;
+  let goal = 'No goal specified.';
+
+  if (commentMatch) {
+    const commentBlock = commentMatch[0];
+    const lessonMatch = commentBlock.match(/Lesson:\s*(.+)/i);
+    const goalMatch = commentBlock.match(/Goal:\s*(.+)/i);
+
+    if (lessonMatch) lessonTitle = lessonMatch[1].trim();
+    if (goalMatch) goal = goalMatch[1].trim();
+  }
+
+  return {
+    lessonTitle: lessonTitle ? escapeTableCell(lessonTitle) : null,
+    goal: escapeTableCell(goal),
+  };
+}
+
+function formatFolderLabel(folderName) {
+  return folderName
+    .replace(/^\d{2}-/, '')
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function renderProgressBar(completed, total, width = 14) {
+  if (total === 0) return `[${'░'.repeat(width)}] 0%`;
+  const ratio = Math.min(1, Math.max(0, completed / total));
+  const filled = Math.round(ratio * width);
+  const pct = Math.round(ratio * 100);
+  return `[${'█'.repeat(filled)}${'░'.repeat(width - filled)}] ${pct}%`;
+}
+
+function buildPlan() {
+  const milestoneDirs = fs
+    .readdirSync(ROOT_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^\d{2}-/.test(entry.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const foundLessons = new Set();
   const sections = [];
+  let totalLessons = 0;
 
-  for (const milestone of PLAN) {
-    const folderPath = path.join(ROOT, milestone.folder);
-    const existingFiles = fs.existsSync(folderPath)
-      ? fs.readdirSync(folderPath).filter((f) => f.endsWith('.html')).sort()
-      : [];
+  for (const dir of milestoneDirs) {
+    const dirPath = path.join(ROOT_DIR, dir.name);
+    const htmlFiles = fs
+      .readdirSync(dirPath, { withFileTypes: true })
+      .filter((f) => f.isFile() && f.name.endsWith('.html'))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-    const plannedSet = new Set(milestone.lessons.map((l) => l.file));
-    const lines = [`### ${milestone.title}`, `> Target: ${milestone.target}`, ''];
+    if (htmlFiles.length === 0) continue;
 
-    for (const lesson of milestone.lessons) {
-      totalPlanned++;
-      const exists = existingFiles.includes(lesson.file);
-      const relPath = `${milestone.folder}/${lesson.file}`;
-      if (exists) {
-        totalCompleted++;
-        const customGoal = extractGoal(path.join(folderPath, lesson.file));
-        const desc = customGoal || lesson.desc;
-        lines.push(`- [x] [\`${relPath}\`](${relPath}) — ${desc}`);
-      } else {
-        lines.push(`- [ ] \`${relPath}\` — ${lesson.desc}`);
-      }
-    }
+    const folderLabel = formatFolderLabel(dir.name);
+    const lines = [
+      `### 📁 \`${dir.name}/\` — ${folderLabel}`,
+      '',
+      '| Lesson | File | Goal |',
+      '| :--- | :--- | :--- |',
+    ];
 
-    const extraFiles = existingFiles.filter((f) => !plannedSet.has(f));
-    for (const file of extraFiles) {
-      totalPlanned++;
-      totalCompleted++;
-      const relPath = `${milestone.folder}/${file}`;
-      const customGoal = extractGoal(path.join(folderPath, file));
-      const desc = customGoal || 'Extra practice lesson';
-      lines.push(`- [x] [\`${relPath}\`](${relPath}) — ${desc}`);
+    for (const file of htmlFiles) {
+      totalLessons++;
+      const relPath = `${dir.name}/${file.name}`;
+      foundLessons.add(relPath);
+      const { lessonTitle, goal } = extractLessonMetadata(path.join(dirPath, file.name));
+      const displayTitle = lessonTitle || file.name.replace(/\.html$/i, '');
+      lines.push(`| **${displayTitle}** | [\`${file.name}\`](./${relPath}) | ${goal} |`);
     }
 
     sections.push(lines.join('\n'));
   }
 
-  const pct = totalPlanned === 0 ? 0 : Math.round((totalCompleted / totalPlanned) * 100);
-  const header = `**Progress:** ${totalCompleted} / ${totalPlanned} lessons completed (**${pct}%**)`;
-  return `${header}\n\n${sections.join('\n\n')}`;
-}
+  const plannedSet = new Set(PLANNED_LESSONS);
+  const completedPlanned = PLANNED_LESSONS.filter((p) => foundLessons.has(p)).length;
+  const bonusCount = [...foundLessons].filter((p) => !plannedSet.has(p)).length;
+  const bar = renderProgressBar(completedPlanned, PLANNED_LESSONS.length);
 
-function replaceBlock(content, marker, replacement) {
-  const start = `<!-- ${marker}:START -->`;
-  const end = `<!-- ${marker}:END -->`;
-  const regex = new RegExp(`${start}[\\s\\S]*?${end}`, 'm');
-  if (!regex.test(content)) {
-    throw new Error(`Missing markers: ${start} / ${end} in README.md`);
+  const summaryParts = [
+    `**Roadmap Progress:** ${bar} (${completedPlanned}/${PLANNED_LESSONS.length} planned lessons)`,
+    `**Uploaded Lesson Files:** ${totalLessons}${bonusCount > 0 ? ` (includes ${bonusCount} bonus)` : ''}`,
+  ];
+
+  if (sections.length === 0) {
+    return (
+      `${summaryParts.join(' · ')}\n\n` +
+      '*No lessons added yet. Add your first `.html` file inside a milestone folder (for example, `01-foundations/01-script-tags-and-console.html`) to populate the learning plan automatically.*'
+    );
   }
-  return content.replace(regex, `${start}\n${replacement}\n${end}`);
+
+  return `${summaryParts.join(' · ')}\n\n${sections.join('\n\n')}`;
 }
 
-let readme = fs.readFileSync(README_PATH, 'utf8');
-readme = replaceBlock(readme, 'TREE', buildTree());
-readme = replaceBlock(readme, 'PLAN', buildPlanSection());
-fs.writeFileSync(README_PATH, readme, 'utf8');
-console.log('README.md updated successfully.');
+function replaceSection(content, markerName, newBody) {
+  const startTag = `<!-- ${markerName}:START -->`;
+  const endTag = `<!-- ${markerName}:END -->`;
+  const regex = new RegExp(`${startTag}[\\s\\S]*?${endTag}`);
+
+  if (!regex.test(content)) {
+    throw new Error(`Markers ${startTag} and ${endTag} not found in README.md`);
+  }
+
+  return content.replace(regex, () => `${startTag}\n${newBody}\n${endTag}`);
+}
+
+function main() {
+  let readme = fs.readFileSync(README_PATH, 'utf8');
+
+  const treeMarkdown = ['```text', 'learning-javascript/', ...buildTree(ROOT_DIR), '```'].join('\n');
+  const planMarkdown = buildPlan();
+
+  readme = replaceSection(readme, 'TREE', treeMarkdown);
+  readme = replaceSection(readme, 'PLAN', planMarkdown);
+
+  fs.writeFileSync(README_PATH, readme, 'utf8');
+  console.log('README.md updated successfully.');
+}
+
+main();
+
+
